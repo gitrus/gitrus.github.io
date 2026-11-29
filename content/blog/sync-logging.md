@@ -1,6 +1,7 @@
 +++
 title = "Sync/Async Logging"
 date = "2022-08-14"
+aliases = ["/posts/sync-logging"]
 
 [taxonomies]
 tags = ["logging"]

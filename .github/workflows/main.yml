@@ -1,34 +1,33 @@
-# This is a basic workflow to help you get started with Actions
-
 name: CI
 
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
     branches: ["main"]
   pull_request:
     branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+# Deploy force-pushes to gh-pages: never run two at once, let the newest win.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # Pull requests: build + internal link check only. main: build and deploy to gh-pages.
   build:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     steps:
-      - name: checkout main
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Build and deploy
-        uses: shalzz/zola-deploy-action@master
-        with:
-          persist-credentials: false
+        # Keep in sync with local `zola --version`
+        uses: shalzz/zola-deploy-action@v0.23.6
         env:
-          # Target branch
+          BUILD_ONLY: ${{ github.event_name == 'pull_request' }}
+          CHECK_LINKS: true
           PAGES_BRANCH: gh-pages
-          # Provide personal access token
           TOKEN: ${{ secrets.GITHUB_TOKEN }}

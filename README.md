@@ -22,3 +22,6 @@ git submodule update --remote themes/apollo
 git add themes/apollo
 git commit -m "update Apollo theme to latest version"
 ```
+
+Zola version: CI pins `shalzz/zola-deploy-action@vX.Y.Z` in `.github/workflows/main.yml`.
+Keep local `zola --version` equal to it. When upgrading (`brew upgrade zola`), bump the action tag in the same commit.
