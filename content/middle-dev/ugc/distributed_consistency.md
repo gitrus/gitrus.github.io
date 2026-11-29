@@ -1,6 +1,7 @@
 +++
 title = "One handler and two storages"
 date = "2025-01-01"
+aliases = ["/middle_dev_insights/ugc/distributed-consistency"]
 
 [taxonomies]
 tags = ["ugc", "middle_python"]

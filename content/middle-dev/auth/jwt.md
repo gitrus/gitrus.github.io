@@ -1,6 +1,7 @@
 +++
 title = "JWT"
 date = "2025-01-01"
+aliases = ["/middle_dev_insights/auth/jwt"]
 
 [taxonomies]
 tags = ["auth", "middle_python"]

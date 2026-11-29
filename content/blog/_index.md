@@ -1,7 +1,6 @@
 +++
-title = "Posts"
+title = "Blog"
 sort_by = "date"
-path = "blog"
 
 paginate_by = 9
 insert_anchor_links = "heading"
