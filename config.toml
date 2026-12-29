@@ -25,6 +25,9 @@ menu = [
     { name = "Middle Dev Insights", url = "/middle-dev", weight = 2 },
 ]
 
+# Loaded after the theme's main.css: Cyrillic-capable fonts, see the file.
+stylesheets = ["css/fonts-cyrillic.css"]
+
 fancy_code = true
 dynamic_note = true
 
