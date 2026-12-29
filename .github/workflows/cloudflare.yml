@@ -1,0 +1,81 @@
+name: Cloudflare Workers
+
+# Secondary, independent copy of the site on Cloudflare Workers (static assets
+# only). Runs only from main and only when the repository variable
+# CLOUDFLARE_ENABLED is 'true'. It does not wait for or depend on main.yml.
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-workers
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.CLOUDFLARE_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check configuration
+        env:
+          ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          BASE_URL: ${{ vars.CLOUDFLARE_BASE_URL }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          ok=true
+          if [[ -z "$ACCOUNT_ID" ]]; then
+            echo "::error::Repository variable CLOUDFLARE_ACCOUNT_ID is not set"; ok=false
+          fi
+          if [[ "$HAS_TOKEN" != true ]]; then
+            echo "::error::Repository secret CLOUDFLARE_API_TOKEN is not set"; ok=false
+          fi
+          if [[ ! "$BASE_URL" =~ ^https://[^/[:space:]]+$ ]]; then
+            echo "::error::Repository variable CLOUDFLARE_BASE_URL must be an https origin without a path or trailing slash, e.g. https://gitrus-pages.<subdomain>.workers.dev (got '$BASE_URL')"; ok=false
+          fi
+          $ok
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Same pinned Zola as main.yml, build only, no token. The action runs
+      # `git submodule update --init`, so Apollo is the committed revision.
+      # External links are left to main.yml, so a third-party site being down
+      # cannot block this deployment.
+      - name: Build and check internal links
+        uses: shalzz/zola-deploy-action@v0.23.6
+        env:
+          BUILD_ONLY: true
+          BUILD_FLAGS: --base-url ${{ vars.CLOUDFLARE_BASE_URL }}
+          CHECK_LINKS: true
+          CHECK_FLAGS: --skip-external-links
+
+      - name: Prepare Cloudflare output
+        env:
+          BASE_URL: ${{ vars.CLOUDFLARE_BASE_URL }}
+        run: |
+          # The action's container leaves public/ owned by root.
+          sudo chown -R "$(id -u):$(id -g)" public
+          scripts/prepare-cloudflare.sh "$BASE_URL"
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          wranglerVersion: "4.177.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      - name: Smoke test
+        env:
+          BASE_URL: ${{ vars.CLOUDFLARE_BASE_URL }}
+          EXPECT_NOINDEX: true
+          ATTEMPTS: 6
+          RETRY_DELAY: 10
+        run: scripts/smoke-test.sh "$BASE_URL"

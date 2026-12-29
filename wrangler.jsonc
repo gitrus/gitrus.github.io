@@ -1,0 +1,13 @@
+// Secondary copy of the site as a static-assets-only Worker (no Worker code).
+// Built and deployed by .github/workflows/cloudflare.yml; see README.md.
+{
+  "name": "gitrus-pages",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    // Unknown paths get public/404.html with status 404. Directory URLs
+    // (/blog/ -> blog/index.html) use the default html_handling.
+    "not_found_handling": "404-page"
+  }
+}
