@@ -1,0 +1,38 @@
+/* Loaded after the theme's main.css via extra.stylesheets in config.toml.
+ *
+ * The Apollo theme's text and heading fonts (ZedText, ZedDisplay, Space
+ * Grotesk) have no Cyrillic, so Russian text fell back to the browser's default
+ * serif. IBM Plex Sans covers Latin and Cyrillic. It is self-hosted, so neither
+ * deployment depends on a font CDN. License: fonts/IBMPlexSans/LICENSE.txt
+ * (SIL OFL 1.1).
+ *
+ * Redefining --header-font also replaces the theme's value, which is missing a
+ * comma (sass/main.scss). Code keeps the theme's JetBrains Mono, which already
+ * has Cyrillic.
+ */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/IBMPlexSans/IBMPlexSans-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/IBMPlexSans/IBMPlexSans-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/IBMPlexSans/IBMPlexSans-Bold.woff2") format("woff2");
+}
+
+:root {
+  --text-font: "IBM Plex Sans", system-ui, sans-serif;
+  --header-font: "IBM Plex Sans", system-ui, sans-serif;
+}
