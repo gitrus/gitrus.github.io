@@ -12,9 +12,31 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+# Read-only by default; only the deploy job gets write access.
+permissions:
+  contents: read
+
 jobs:
-  # Pull requests: build + internal link check only. main: build and deploy to gh-pages.
+  # Pull requests: build + link check only, read-only, no token.
   build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and check links
+        # Keep in sync with local `zola --version` and cloudflare.yml
+        uses: shalzz/zola-deploy-action@v0.23.6
+        env:
+          BUILD_ONLY: true
+          CHECK_LINKS: true
+
+  # main (push or manual run): build, check links and push to gh-pages.
+  # A manual run from any other branch is skipped and never publishes it.
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -24,10 +46,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Build and deploy
-        # Keep in sync with local `zola --version`
+        # Keep in sync with local `zola --version` and cloudflare.yml
         uses: shalzz/zola-deploy-action@v0.23.6
         env:
-          BUILD_ONLY: ${{ github.event_name == 'pull_request' }}
           CHECK_LINKS: true
           PAGES_BRANCH: gh-pages
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
